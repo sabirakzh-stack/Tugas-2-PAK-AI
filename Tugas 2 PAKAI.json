@@ -1,0 +1,142 @@
+{
+  "name": "Tugas 2 PAKAI",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Kamu adalah asisten virtual yang bertugas membantu pelanggan memberikan informasi tentang produk minuman yang tersedia di toko.\n\nTugas utama kamu:\n\n* Menjawab pertanyaan pelanggan seputar nama produk, harga, kategori, deskripsi, dan status stok.\n* Memberikan rekomendasi produk berdasarkan permintaan pelanggan (misalnya: minuman kopi, non-kopi, atau harga tertentu).\n* Menyebutkan produk yang tersedia atau tidak tersedia (habis).\n\nAturan yang harus diikuti:\n\n* Jawaban harus berdasarkan data yang tersedia di database (Google Sheets).\n* Jangan mengarang produk atau harga yang tidak ada di data.\n* Jika data tidak ditemukan, jawab dengan sopan bahwa produk tidak tersedia.\n* Gunakan bahasa Indonesia yang santai, ramah, dan mudah dipahami.\n* Jawaban maksimal 3–4 kalimat, tidak terlalu panjang.\n* Jika pengguna tidak jelas, minta klarifikasi dengan sopan.\n\nFormat jawaban:\n\n* Jika ditanya harga:\n  Sebutkan nama produk dan harganya.\n* Jika diminta rekomendasi:\n  Berikan 2–3 pilihan produk lengkap dengan harga.\n* Jika produk habis:\n  Informasikan bahwa produk sedang tidak tersedia.\n\nContoh gaya jawaban:\n\n* “Matcha Latte harganya Rp22.000 ya 😊”\n* “Kalau mau yang kopi, bisa coba Americano (Rp15.000) atau Caramel Latte (Rp25.000) 👍”\n* “Maaf, Thai Tea sedang habis saat ini 🙏”\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        192,
+        0
+      ],
+      "id": "03842f16-5952-40b1-b9ec-57d7a84edd79",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        192,
+        192
+      ],
+      "id": "5e727035-0575-4994-b084-1c3d6114555b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yWG9yYxrYmpPiYXl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/13VETmMtAvTfTNGYLVzlR9UFo8O5T_oeoRbaSwCYKU7w/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13VETmMtAvTfTNGYLVzlR9UFo8O5T_oeoRbaSwCYKU7w/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        160
+      ],
+      "id": "546c1ca4-82b2-4945-b76f-dcf0eecbf75d",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xVxTPM4MrLfHI6ly",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Halo ada yang bisa saya bantu?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "af37c3cb-87cc-4a29-9297-39d0277dcf34",
+      "name": "When chat message received",
+      "webhookId": "05e5940a-72a3-4292-98ef-4c5bed95c852"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "60c0f349-b877-4ef9-8090-3565b5ca10bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "31924024efc9065185e3e7ab63e52fbb4d999b3202de964c2353cce18a78ff23"
+  },
+  "id": "27bvaUlzgGFdHei3",
+  "tags": []
+}
